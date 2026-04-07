@@ -48,7 +48,7 @@ export function getDownPayment(price: number, riskFactor: RiskFactor): DownPayme
 export function getEmiBreakDown(phonePrice: number, downPayment: number, paymentTerm: number): EmiBreakDown {
 	const processingFee = 500;
 	const annualInflationRate = 0.1; // 10% annual inflation rate
-	const annualExtraProfitMargin = 0.30; // 30% annual extra profit margin
+	const annualExtraProfitMargin = 0.40; // 40% annual extra profit margin
 	const emiRoundingUnit = 50;
 
 	const loanAmount = phonePrice - downPayment;
