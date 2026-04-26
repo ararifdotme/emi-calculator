@@ -1,4 +1,4 @@
-import { type ChangeEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { getDownPayment, getEmiBreakDown, type RiskFactor } from "./lib/emiCalculator";
 
@@ -44,7 +44,6 @@ export default function App() {
 	const [riskFactor, setRiskFactor] = useState<RiskFactor>("medium");
 	const [downPayment, setDownPayment] = useState<string>("");
 	const [paymentTerm, setPaymentTerm] = useState<number>(3);
-	const [idCardPreview, setIdCardPreview] = useState<string>("");
 	const [submitError, setSubmitError] = useState<string>("");
 
 	const priceValue = Number(price) || 0;
@@ -66,7 +65,7 @@ export default function App() {
 			return null;
 		}
 
-		if (downPaymentValue < downPaymentRange.minimum || downPaymentValue > downPaymentRange.maximum) {
+		if (downPaymentValue < 0 || downPaymentValue > downPaymentRange.maximum) {
 			return null;
 		}
 
@@ -74,37 +73,14 @@ export default function App() {
 	}, [downPaymentRange.maximum, downPaymentRange.minimum, downPaymentValue, paymentTerm, priceValue]);
 
 	useEffect(() => {
-		setDownPayment(String(downPaymentRange.minimum));
+		setDownPayment("0");
 	}, [downPaymentRange.maximum, downPaymentRange.minimum, priceValue]);
-
-	function handleIdCardChange(event: ChangeEvent<HTMLInputElement>) {
-		const file = event.target.files?.[0];
-
-		if (!file) {
-			setIdCardPreview("");
-			return;
-		}
-
-		setSubmitError("");
-
-		const reader = new FileReader();
-		reader.onload = () => {
-			if (typeof reader.result === "string") {
-				setIdCardPreview(reader.result);
-			}
-		};
-		reader.readAsDataURL(file);
-	}
 
 	function handleNextStep() {
 		const errors: string[] = [];
 
 		if (priceValue <= 0) {
 			errors.push("enter the price");
-		}
-
-		if (!idCardPreview) {
-			errors.push("upload or capture the ID card image");
 		}
 
 		if (!riskFactor) {
@@ -132,16 +108,12 @@ export default function App() {
 			errors.push("enter the price");
 		}
 
-		if (!idCardPreview) {
-			errors.push("upload or capture the ID card image");
-		}
-
 		if (!riskFactor) {
 			errors.push("select a risk factor");
 		}
 
-		if (downPaymentValue < downPaymentRange.minimum || downPaymentValue > downPaymentRange.maximum) {
-			errors.push(`enter a down payment between ${formatCurrency(downPaymentRange.minimum)} and ${formatCurrency(downPaymentRange.maximum)}`);
+		if (downPaymentValue < 0 || downPaymentValue > downPaymentRange.maximum) {
+			errors.push(`enter a down payment between ${formatCurrency(0)} and ${formatCurrency(downPaymentRange.maximum)}`);
 		}
 
 		if (!paymentTerm) {
@@ -205,24 +177,6 @@ export default function App() {
 							</div>
 
 							<div className="field-group">
-								<label htmlFor="idCard">ID Card Capture</label>
-								<label className="upload-card" htmlFor="idCard">
-									<input id="idCard" type="file" accept="image/*" capture="environment" onChange={handleIdCardChange} />
-									{idCardPreview ? (
-										<>
-											<img className="id-preview" src={idCardPreview} alt="ID card preview" />
-											<span>Tap again to replace the selected ID card image.</span>
-										</>
-									) : (
-										<>
-											<strong>Capture or upload ID card image</strong>
-											<span>Use your device camera or choose an existing photo.</span>
-										</>
-									)}
-								</label>
-							</div>
-
-							<div className="field-group">
 								<label>Risk Factor</label>
 								<div className="choice-grid three-up">
 									{riskOptions.map((option) => (
@@ -260,7 +214,7 @@ export default function App() {
 									<input
 										id="downPayment"
 										type="number"
-										min={downPaymentRange.minimum}
+										min={0}
 										max={downPaymentRange.maximum}
 										step="1"
 										placeholder="Enter down payment"
@@ -272,8 +226,8 @@ export default function App() {
 										onBlur={(event) => {
 											const value = Number(event.target.value) || 0;
 
-											if (value < downPaymentRange.minimum) {
-												setDownPayment(String(downPaymentRange.minimum));
+											if (value < 0) {
+												setDownPayment("0");
 												return;
 											}
 
